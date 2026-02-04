@@ -123,6 +123,13 @@ const program = cli()
 			.default(true, "enabled by default for ESM format"),
 	)
 	.option(
+		"unbundle",
+		z
+			.boolean()
+			.describe("Transpile files individually without bundling, preserving directory structure")
+			.optional(),
+	)
+	.option(
 		"conditions",
 		z.array(z.string()).describe("Package.json export conditions for import resolution").optional(),
 	)

@@ -89,6 +89,10 @@
 					"type": "boolean",
 					"description": "Whether to enable code splitting. Defaults to true for ESM format, false for CJS format."
 				},
+				"unbundle": {
+					"type": "boolean",
+					"description": "Transpile files individually without bundling. Preserves directory structure and keeps internal imports as relative imports."
+				},
 				"minifyWhitespace": {
 					"type": "boolean",
 					"description": "Whether to minify whitespace in the output. Removes unnecessary whitespace to reduce file size."

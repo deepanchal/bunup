@@ -28,6 +28,7 @@ import {
 	resolvePlugins,
 } from "./options";
 import type { BuildOutputFile, BuildResult } from "./plugins/types";
+import { unbundlePlugin } from "./plugins/internal/unbundle";
 import {
 	filterBunPlugins,
 	filterBunupPlugins,
@@ -104,11 +105,16 @@ export async function build(
 		const resolvedEnv = getResolvedEnv(options.env);
 		const chunkNaming = getDefaultChunkNaming(options.name);
 
+		// Add unbundle plugin when unbundle mode is enabled
+		const effectiveBunPlugins = options.unbundle
+			? [...bunPlugins, unbundlePlugin()]
+			: bunPlugins;
+
 		const buildPromises = ensureArray(options.format).map(async (fmt) => {
 			const result = await Bun.build({
 				entrypoints: absoluteEntrypoints,
 				format: fmt,
-				splitting: getResolvedSplitting(options.splitting, fmt),
+				splitting: options.unbundle ? false : getResolvedSplitting(options.splitting, fmt),
 				define: resolvedDefine,
 				minify: resolvedMinify,
 				target: resolvedTarget,
@@ -135,7 +141,7 @@ export async function build(
 				// for those who don't know, if we provide outdir to Bun.build, Bun will handle writing files to output. if we don't provide it, we can handle it manually using the output result from Bun.build
 				outdir: options.compile ? path.resolve(rootDir, options.outDir) : undefined,
 				throw: false,
-				plugins: bunPlugins,
+				plugins: effectiveBunPlugins,
 				tsconfig: options.preferredTsconfig
 					? path.resolve(rootDir, options.preferredTsconfig)
 					: undefined,

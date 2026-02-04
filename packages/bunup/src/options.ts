@@ -11,6 +11,7 @@ import { useClient } from "./plugins/internal/use-client";
 import { shims } from "./plugins/shims";
 import type { BunupPlugin } from "./plugins/types";
 import { type UnusedOptions, unused } from "./plugins/unused";
+import { logger } from "./printer/logger";
 import type { Arrayable, MaybePromise, WithRequired } from "./types";
 import { ensureObject } from "./utils/common";
 
@@ -196,6 +197,22 @@ export interface BuildOptions {
 	 * Defaults to true for ESM format, false for CJS format
 	 */
 	splitting?: boolean;
+
+	/**
+	 * Whether to transpile files individually without bundling.
+	 *
+	 * When enabled:
+	 * - Each source file is transpiled independently
+	 * - Directory structure is preserved in output
+	 * - Internal imports between source files are kept as relative imports
+	 * - Splitting is automatically disabled
+	 *
+	 * This is useful for libraries where consumers may import specific submodules.
+	 *
+	 * @default false
+	 * @see https://bunup.dev/docs/guide/options#unbundle
+	 */
+	unbundle?: boolean;
 
 	/**
 	 * Whether to minify whitespace in the output
@@ -611,6 +628,14 @@ export function resolveBuildOptions(userOptions: Partial<BuildOptions>): BuildOp
 
 	if (options.compile) {
 		ensureBunVersion("1.3.0", "compile option");
+	}
+
+	if (options.unbundle && options.splitting) {
+		logger.warn("'splitting' is ignored when 'unbundle' is enabled");
+	}
+
+	if (options.unbundle && options.compile) {
+		throw new BunupBuildError("'unbundle' cannot be used with 'compile' option");
 	}
 
 	return options;
